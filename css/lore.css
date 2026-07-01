@@ -1,0 +1,617 @@
+/* ============================================================
+   Untitled TBD — LORE (fully custom, standalone stylesheet)
+   Concept: an amber CRT terminal (the backdrop) displaying an
+   archived periodical — THE ENGLISH TIMES, year 2119 — as a
+   front page of newsprint "clippings".
+   Terminal chrome = amber phosphor.  Clippings = aged newsprint.
+   ============================================================ */
+
+:root {
+  /* terminal (backdrop) */
+  --bg:            #060301;
+  --bg-screen:     #1a0e02;
+  --border:        #6e4407;
+  --amber:         #ffb52e;
+  --amber-bright:  #ffd98a;
+  --amber-dim:     #b3760f;
+  --amber-faint:   #6e4407;
+  --glow:          rgba(255, 181, 46, 0.55);
+
+  /* newsprint (clippings) */
+  --paper:         #e9e2cf;
+  --paper-2:       #ded5bd;
+  --ink:           #17130c;
+  --ink-soft:      #443c2b;
+  --rule:          #17130c;
+  --oxblood:       #6d2018;
+
+  --sidebar-w:     250px;
+  --maxw:          1000px;
+  --font-mono:     "Monofonto", "Share Tech Mono", "JetBrains Mono",
+                   Consolas, "Courier New", monospace;
+  --font-serif:    "Times New Roman", Georgia, "Playfair Display", serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  line-height: 1.7;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  text-shadow: 0 0 5px var(--glow);
+  -webkit-font-smoothing: none;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center, var(--bg-screen) 0%, var(--bg) 85%);
+}
+
+/* ---- CRT overlays (cover the whole tube, papers included) -- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.28) 3px, rgba(0,0,0,0.28) 4px
+  );
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%),
+    linear-gradient(rgba(140,90,10,0.05), rgba(140,90,10,0.05));
+  animation: flicker 4s infinite steps(60);
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.96; }
+  4%  { opacity: 0.85; }
+  8%  { opacity: 0.99; }
+  12% { opacity: 0.9; }
+  70% { opacity: 0.97; }
+  72% { opacity: 0.84; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+  .brand__title::after { animation: none; }
+}
+
+/* ---- Sidebar (amber terminal) -------------------------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex: 0 0 var(--sidebar-w);
+  background: rgba(10, 5, 1, 0.6);
+  border-right: 1px solid var(--border);
+  padding: 22px 14px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto;
+  text-transform: uppercase;
+}
+
+.brand {
+  display: block;
+  text-decoration: none;
+  color: var(--amber);
+  margin-bottom: 4px;
+  padding: 6px 6px 10px;
+  border-bottom: 1px solid var(--amber-faint);
+}
+
+.brand__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--amber-bright);
+  margin: 0;
+  text-shadow: 0 0 8px var(--glow);
+}
+
+.brand__title::after {
+  content: "\2588";
+  margin-left: 4px;
+  animation: blink 1.05s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.brand__tag {
+  font-size: 0.68rem;
+  color: var(--amber-dim);
+  letter-spacing: 2px;
+  margin: 6px 0 0;
+}
+
+.nav { margin-top: 22px; display: flex; flex-direction: column; gap: 2px; }
+
+.nav__label {
+  font-size: 0.66rem;
+  letter-spacing: 2px;
+  color: var(--amber-dim);
+  padding: 0 8px;
+  margin-bottom: 10px;
+}
+.nav__label::before { content: "> "; }
+
+.nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 10px;
+  color: var(--amber);
+  text-decoration: none;
+  font-size: 0.92rem;
+  transition: background 0.1s, color 0.1s;
+}
+.nav a::before { content: ">"; color: var(--amber-dim); }
+.nav a:hover { background: rgba(255,181,46,0.12); }
+.nav a:hover::before { color: var(--amber-bright); }
+
+.nav a.is-active {
+  background: var(--amber);
+  color: #180d01;
+  font-weight: 700;
+  text-shadow: none;
+}
+.nav a.is-active::before { content: ">"; color: #180d01; }
+
+.sidebar__foot {
+  margin-top: 26px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--amber-faint);
+  font-size: 0.68rem;
+  color: var(--amber-dim);
+  letter-spacing: 1px;
+}
+
+/* ---- Content shell ------------------------------------- */
+.content {
+  flex: 1 1 auto;
+  padding: 36px 40px 80px;
+  display: flex;
+  justify-content: center;
+}
+.content__inner { width: 100%; max-width: var(--maxw); }
+
+.termhead {
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  color: var(--amber-dim);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--amber-faint);
+  padding-bottom: 10px;
+  margin-bottom: 24px;
+}
+
+/* divider between archived editions */
+.termhead--next {
+  margin-top: 52px;
+  border-top: 1px dashed var(--amber-faint);
+  padding-top: 14px;
+}
+
+/* ============================================================
+   NEWSPAPER — THE ENGLISH TIMES
+   ============================================================ */
+
+/* ---- Masthead ------------------------------------------ */
+/* Papers + masthead sit ABOVE the CRT scanline/flicker overlays
+   (z-index > the 9998/9999 overlays) so the newsprint stays clean and
+   readable. The terminal chrome (sidebar, backdrop, gaps) keeps the
+   computer effect. */
+.masthead,
+.paper,
+.newsflash {
+  position: relative;
+  z-index: 10000;
+}
+
+/* Aged-paper texture reused by the masthead and every clipping:
+   a fine printed-grain speckle over a cream gradient, plus a soft
+   inner "foxing" shadow around the edges. */
+.masthead,
+.paper {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(92,68,28,0.06) 0.5px, transparent 1.3px),
+    radial-gradient(rgba(92,68,28,0.05) 0.5px, transparent 1.3px),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+  background-size: 3px 3px, 4px 4px, 100% 100%;
+  background-position: 0 0, 2px 1px, 0 0;
+}
+
+.masthead {
+  color: var(--ink);
+  border: 1px solid #b7ab88;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.5), inset 0 0 48px rgba(120,80,30,0.14);
+  padding: 20px 26px 14px;
+  text-align: center;
+  text-shadow: none;
+  margin-bottom: 18px;
+}
+
+.masthead__kicker--special { color: var(--oxblood); font-weight: 700; }
+
+.masthead__kicker {
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin: 0 0 10px;
+}
+
+.masthead__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1;
+  letter-spacing: 1px;
+  margin: 4px 0 6px;
+  color: #0f0c07;
+}
+
+.masthead__slogan {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin: 0 0 12px;
+}
+
+.masthead__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  font-family: var(--font-serif);
+  font-size: 0.74rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-top: 3px double var(--rule);
+  border-bottom: 3px double var(--rule);
+  padding: 8px 2px;
+}
+
+/* ---- News grid ----------------------------------------- */
+.newsstand {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+/* ---- A clipping ---------------------------------------- */
+.paper {
+  color: var(--ink);
+  border: 1px solid #b7ab88;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 0 48px rgba(120,80,30,0.14);
+  padding: 24px 26px 26px;
+  text-shadow: none;
+  font-family: var(--font-serif);
+}
+
+.paper--feature { grid-column: 1 / -1; }
+
+/* full-width emergency strip */
+.newsflash {
+  grid-column: 1 / -1;
+  background: var(--oxblood);
+  color: #f3e7d0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 0.9rem;
+  padding: 11px 16px;
+  border: 1px solid #3a0f0a;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+}
+
+/* editor's note clipping */
+.paper--note .paper__body { font-style: italic; color: #2b2418; }
+
+.paper__kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--oxblood);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+  margin: 0 0 12px;
+}
+
+.paper__headline {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.3px;
+  color: #0f0c07;
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.paper--feature .paper__headline {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  text-align: center;
+}
+
+.paper__deck {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  margin: 0 0 12px;
+}
+
+.paper--feature .paper__deck {
+  text-align: center;
+  font-size: 1.15rem;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+}
+
+.paper__byline {
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: 1px solid #b7ab88;
+  border-bottom: 1px solid #b7ab88;
+  padding: 6px 0;
+  margin: 0 0 14px;
+}
+
+.paper__body { font-size: 0.95rem; line-height: 1.6; color: #241d12; }
+.paper__body p { margin: 0 0 12px; text-align: justify; hyphens: auto; }
+
+/* multi-column body for the feature */
+.paper--feature .paper__body {
+  column-count: 2;
+  column-gap: 28px;
+  column-rule: 1px solid #b7ab88;
+}
+
+/* drop cap on the lead paragraph */
+.paper__body--lead > p:first-of-type::first-letter {
+  font-weight: 700;
+  font-size: 3.4rem;
+  line-height: 0.72;
+  float: left;
+  padding: 4px 8px 0 0;
+  color: var(--oxblood);
+}
+
+.paper__subhead {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.9rem;
+  text-align: center;
+  margin: 6px 0 12px;
+  color: #0f0c07;
+}
+
+/* ---- Press conference transcript block ----------------- */
+.presser {
+  column-span: all;                 /* stretch across both columns */
+  margin: 18px 0 4px;
+  border: 2px solid var(--rule);
+  background: rgba(23,19,12,0.05);
+  padding: 16px 20px 18px;
+}
+
+.presser__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.85rem;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin: 0 0 12px;
+  color: var(--oxblood);
+}
+
+.presser__intro { font-style: italic; color: var(--ink-soft); margin: 0 0 14px; }
+
+.presser__q, .presser__a { margin: 0 0 10px; font-size: 0.93rem; }
+.presser__q { font-weight: 700; color: #0f0c07; }
+.presser__q::before { content: "Q  "; color: var(--oxblood); }
+.presser__a { color: #241d12; padding-left: 4px; }
+.presser__a::before { content: "A  "; font-weight: 700; color: var(--oxblood); }
+.presser__note { font-style: italic; color: var(--ink-soft); font-size: 0.85rem; margin: 12px 0 0; }
+
+/* ---- Classifieds / notices ----------------------------- */
+.paper--notices .paper__body { column-count: 2; column-gap: 20px; font-size: 0.85rem; }
+.notice { margin: 0 0 10px; break-inside: avoid; }
+.notice b { text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ============================================================
+   FINAL DOCUMENT — THE WORLD DISPATCH
+   A visually distinct international bulletin: cleaner official
+   paper, condensed sans headings, black bars and emergency red.
+   ============================================================ */
+.wdispatch {
+  position: relative;
+  z-index: 10000;                 /* above the CRT overlay, like the clippings */
+  margin-top: 22px;
+  background-color: #f3efe4;
+  background-image:
+    radial-gradient(rgba(60,50,30,0.035) 0.5px, transparent 1.2px),
+    linear-gradient(180deg, #f5f1e7, #ece7d9);
+  background-size: 3px 3px, 100% 100%;
+  color: #15110c;
+  border: 3px solid #15110c;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+  text-shadow: none;
+  font-family: var(--font-serif);
+}
+
+.wd-sans {
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+
+.wdispatch__topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #15110c;
+  color: #f3efe4;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.7rem;
+  padding: 7px 18px;
+}
+
+.wdispatch__mast {
+  text-align: center;
+  padding: 20px 24px 14px;
+  border-bottom: 4px double #15110c;
+}
+
+.wdispatch__title {
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  line-height: 1;
+  margin: 0;
+  color: #15110c;
+}
+
+.wdispatch__sub {
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 0.72rem;
+  color: #6b1810;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.wdispatch__alert {
+  background: #a11b12;
+  color: #fff;
+  text-align: center;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 1rem;
+  padding: 10px 16px;
+}
+
+.wdispatch__body { padding: 24px 30px 26px; }
+
+.wdispatch__lede {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 22px;
+  text-align: center;
+}
+
+.wd-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.wd-section { border-top: 2px solid #15110c; padding-top: 12px; }
+
+.wd-section h4 {
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.95rem;
+  margin: 0 0 10px;
+  color: #6b1810;
+}
+
+.wd-list { margin: 0; padding-left: 20px; }
+.wd-list li { margin-bottom: 8px; line-height: 1.5; }
+
+.wd-directive {
+  margin: 24px 0 0;
+  border: 3px solid #a11b12;
+  background: rgba(161,27,18,0.06);
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.wd-directive strong {
+  display: block;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: #a11b12;
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.wdispatch__foot {
+  border-top: 2px solid #15110c;
+  padding: 12px 30px 18px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #4a4436;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---- Responsive ---------------------------------------- */
+@media (max-width: 820px) {
+  .newsstand { grid-template-columns: 1fr; }
+  .paper--feature .paper__body { column-count: 1; }
+  .paper--notices .paper__body { column-count: 1; }
+  .wd-cols { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 780px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%; flex-basis: auto; height: auto; position: static;
+    border-right: none; border-bottom: 1px solid var(--border); padding: 16px;
+  }
+  .nav { margin-top: 14px; flex-direction: row; flex-wrap: wrap; }
+  .nav__label, .sidebar__foot { display: none; }
+  .content { padding: 26px 14px 60px; }
+}
